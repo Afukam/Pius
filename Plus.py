@@ -20,6 +20,16 @@ def validate_target(value: str) -> str:
     return str(address)
 
 
+def validate_timeout(value: str) -> int:
+    try:
+        timeout = int(value)
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError("timeout must be an integer") from exc
+    if not 30 <= timeout <= 900:
+        raise argparse.ArgumentTypeError("timeout must be between 30 and 900 seconds")
+    return timeout
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description="Run a limited Nmap scan against an authorized private lab IP."
@@ -29,7 +39,10 @@ def build_parser() -> argparse.ArgumentParser:
         "-s", "--scan", choices=("connect", "service", "top-ports"),
         default="service", help="connect: -sT; service: -sV; top-ports: top 100 TCP ports"
     )
-    parser.add_argument("--timeout", type=int, default=300, choices=range(30, 901))
+    parser.add_argument(
+        "--timeout", type=validate_timeout, default=300,
+        metavar="SECONDS", help="Nmap timeout in seconds (30–900; default: 300)"
+    )
     return parser
 
 
