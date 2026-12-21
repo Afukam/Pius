@@ -1,39 +1,31 @@
-# Pius — Python Nmap Command-Line Experiment
+# Pius — Safe Python/Nmap CLI Exercise
 
-Pius is a small Python command-line exercise exploring how to launch Nmap from Python using subprocess and argparse.
+Pius is a small Python command-line project demonstrating argument parsing, target validation, and safe invocation of Nmap with `subprocess.run()`.
 
-The current script is [Plus.py](./Plus.py). It accepts an Nmap argument string and a target address, builds a command, and invokes Nmap.
+## Requirements
 
-## What this exercise explores
+- Python 3.9+
+- Nmap installed and available on PATH
 
-- Parsing command-line arguments with argparse.
-- Building a subprocess command without invoking a shell.
-- Passing a target to an external network utility.
-- Handling command execution and exit status.
-
-## Source-review findings
-
-The current implementation is a learning exercise and needs improvement before reliable use:
-
-- subprocess.call() returns an exit code rather than raising CalledProcessError for a non-zero result; the current exception handling does not reliably detect scan failure.
-- Nmap arguments are accepted as a free-form string and split on whitespace, complicating quoting and validation.
-- The script does not verify that Nmap is installed or available on PATH.
-- It does not validate the target or require confirmation that the target is within an authorized assessment scope.
-- Argument parsing occurs at module import time, making the function difficult to import and test.
-
-## Example of the current interface
+## Usage
 
 ```bash
-python3 Plus.py --command "-sV" --ip 127.0.0.1
+python3 Plus.py --ip 127.0.0.1
+python3 Plus.py --ip 192.168.10.10 --scan connect
+python3 Plus.py --ip 192.168.10.10 --scan top-ports --timeout 600
+python3 -m unittest discover -s tests -v
 ```
 
-Use only localhost or a lab system you own or are explicitly authorized to assess.
+## Safety boundary
 
-## Next engineering improvements
+The tool accepts IP addresses only and rejects public IP addresses. It is intended for localhost, private networks, and isolated lab systems that you own or are explicitly authorized to assess. It does not accept arbitrary Nmap flags or hostnames. The default scan is service/version detection; choose a scan type deliberately.
 
-1. Replace free-form command strings with validated argparse options.
-2. Use subprocess.run() and inspect the return code and stderr.
-3. Add Nmap availability checks and useful error messages.
-4. Validate target input and require authorized scope.
-5. Move execution behind a main() guard and add tests.
-6. Include sanitized sample output and a clear list of supported scan options.
+## Engineering notes
+
+- Uses a fixed set of supported scan profiles rather than passing arbitrary command strings.
+- Invokes Nmap with an argument list and no shell.
+- Checks whether Nmap exists before execution.
+- Handles process startup errors, timeouts, and non-zero exit codes.
+- Keeps argument parsing behind a `main()` guard so functions can be imported and tested.
+
+This is a learning utility, not a production vulnerability scanner.
